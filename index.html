@@ -2,1035 +2,671 @@
 <html lang="ar" dir="rtl">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <!-- مهم جداً للتجاوب مع الجوال والآيباد -->
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-
-    <title>Smart Waste Pro</title>
-
-    <!-- Icons -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste | نظام إدارة النفايات الذكي</title>
 
     <!-- Leaflet -->
-    <link rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:"Segoe UI",sans-serif;
+        :root {
+            --bg-color: #f4f7f6;
+            --sidebar-color: #1e293b;
+            --primary-color: #10b981;
+            --warning-color: #facc15;
+            --danger-color: #ef4444;
+            --white: #ffffff;
         }
 
-        :root{
-
-            --dark:#0f172a;
-            --dark2:#1e293b;
-            --green:#10b981;
-            --yellow:#facc15;
-            --red:#ef4444;
-            --white:#ffffff;
-            --gray:#94a3b8;
-            --bg:#f1f5f9;
-
-            --shadow:
-            0 10px 30px rgba(0,0,0,0.08);
-
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
         }
 
-        body{
-
-            background:var(--bg);
-            display:flex;
-            min-height:100vh;
-            overflow:hidden;
-
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
         }
 
-        /* Sidebar */
-
-        .sidebar{
-
-            width:270px;
-            background:
-            linear-gradient(
-                180deg,
-                #0f172a,
-                #1e293b
-            );
-
-            color:white;
-            padding:25px;
-            display:flex;
-            flex-direction:column;
-            box-shadow:var(--shadow);
-
-            transition:0.3s;
-
+        /* الشريط الجانبي */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
         }
 
-        .logo{
-
-            display:flex;
-            align-items:center;
-            gap:12px;
-            margin-bottom:40px;
-
+        .sidebar h2 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .logo i{
-
-            font-size:30px;
-            color:var(--green);
-
+        .nav-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            transition: 0.3s;
         }
 
-        .logo h2{
-
-            font-size:25px;
-
+        .nav-item:hover {
+            background-color: #334155;
         }
 
-        .menu{
-
-            display:flex;
-            flex-direction:column;
-            gap:12px;
-
+        .nav-item.active {
+            background-color: #334155;
+            color: var(--primary-color);
         }
 
-        .menu-item{
-
-            padding:15px 18px;
-            border-radius:14px;
-            cursor:pointer;
-
-            display:flex;
-            align-items:center;
-            gap:12px;
-
-            color:#dbeafe;
-
-            transition:0.3s;
-
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
 
-        .menu-item:hover{
-
-            background:rgba(255,255,255,0.08);
-
+        header {
+            background: var(--white);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
 
-        .menu-item.active{
-
-            background:var(--green);
-            color:white;
-
+        .page-section {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.4s;
+            height: calc(100vh - 70px);
+            overflow-y: auto;
         }
 
-        /* Main */
-
-        .main{
-
-            flex:1;
-            display:flex;
-            flex-direction:column;
-            overflow:hidden;
-
+        .page-section.active {
+            display: block;
         }
 
-        .topbar{
-
-            min-height:80px;
-            background:white;
-
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-
-            padding:20px 30px;
-
-            box-shadow:var(--shadow);
-
-            flex-wrap:wrap;
-            gap:15px;
-
-        }
-
-        .topbar h1{
-
-            font-size:24px;
-            color:var(--dark);
-
-        }
-
-        .topbar button{
-
-            border:none;
-            background:var(--green);
-            color:white;
-
-            padding:12px 20px;
-
-            border-radius:12px;
-            cursor:pointer;
-
-            font-size:15px;
-            font-weight:bold;
-
-            transition:0.3s;
-
-        }
-
-        .topbar button:hover{
-
-            opacity:0.9;
-            transform:translateY(-2px);
-
-        }
-
-        /* Pages */
-
-        .page{
-
-            display:none;
-            padding:25px;
-            overflow-y:auto;
-            flex:1;
-
-        }
-
-        .page.active{
-
-            display:block;
-
-        }
-
-        /* Cards */
-
-        .cards{
-
-            display:grid;
-            grid-template-columns:
-            repeat(auto-fit,minmax(220px,1fr));
-
-            gap:20px;
-            margin-bottom:25px;
-
-        }
-
-        .card{
-
-            background:white;
-            border-radius:22px;
-            padding:25px;
-            box-shadow:var(--shadow);
-
-            transition:0.3s;
-
-        }
-
-        .card:hover{
-            transform:translateY(-5px);
-
-        }
-
-        .card h3{
-
-            color:var(--gray);
-            margin-bottom:12px;
-            font-size:15px;
-
-        }
-
-        .value{
-
-            font-size:36px;
-            font-weight:bold;
-
-        }
-
-        .green{
-            color:var(--green);
-        }
-
-        .yellow{
-            color:var(--yellow);
-        }
-
-        .red{
-            color:var(--red);
-        }
-
-        /* Welcome */
-
-        .welcome{
-
-            background:
-            linear-gradient(
-                135deg,
-                #10b981,
-                #059669
-            );
-
-            color:white;
-            border-radius:25px;
-            padding:35px;
-
-            box-shadow:var(--shadow);
-
-        }
-
-        .welcome h2{
-
-            margin-bottom:15px;
-            font-size:32px;
-
-        }
-
-        .welcome p{
-
-            line-height:1.9;
-            opacity:0.95;
-
-        }
-
-        /* Map */
-
-        .map-controls{
-
-            margin-bottom:20px;
-
-            display:flex;
-            flex-wrap:wrap;
-            gap:15px;
-            align-items:center;
-
-        }
-
-        .map-controls button{
-
-            border:none;
-            background:#2563eb;
-            color:white;
-
-            padding:12px 18px;
-            border-radius:12px;
-
-            cursor:pointer;
-            font-weight:bold;
-
-        }
-
-        #map{
-
-            width:100%;
-            height:65vh;
-
-            border-radius:25px;
-            box-shadow:var(--shadow);
-
-        }
-
-        /* Alerts */
-
-        .alerts-container{
-
-            display:flex;
-            flex-direction:column;
-            gap:15px;
-
-        }
-
-        .alert{
-
-            background:white;
-            border-radius:20px;
-
-            padding:18px;
-
-            display:flex;
-            align-items:center;
-            gap:15px;
-
-            box-shadow:var(--shadow);
-
-            border-right:
-            6px solid var(--red);
-
-        }
-
-        .alert i{
-
-            color:var(--red);
-            font-size:24px;
-
-        }
-
-        /* Tablet */
-
-        @media(max-width:1024px){
-
-            .sidebar{
-
-                width:220px;
-
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
             }
 
-            .topbar h1{
-
-                font-size:20px;
-
+            to {
+                opacity: 1;
             }
-
         }
 
-        /* Mobile */
-
-        @media(max-width:768px){
-
-            body{
-
-                flex-direction:column;
-
-            }
-
-            .sidebar{
-
-                width:100%;
-                flex-direction:row;
-                align-items:center;
-                justify-content:space-between;
-
-                padding:15px 20px;
-
-            }
-
-            .logo{
-
-                margin-bottom:0;
-
-            }
-
-            .menu{
-
-                flex-direction:row;
-                gap:8px;
-
-            }
-
-            .menu-item{
-
-                padding:10px 12px;
-                font-size:13px;
-
-            }
-
-            .topbar{
-
-                padding:15px 20px;
-
-            }
-
-            .topbar h1{
-
-                font-size:18px;
-
-            }
-
-            .topbar button{
-
-                width:100%;
-
-            }
-
-            .welcome{
-
-                padding:25px;
-
-            }
-
-            .welcome h2{
-
-                font-size:24px;
-
-            }
-
-            .value{
-
-                font-size:28px;
-
-            }
-
-            #map{
-
-                height:55vh;
-
-            }
-
+        /* الإحصائيات */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
         }
 
-        /* iPhone Small */
-
-        @media(max-width:480px){
-
-            .sidebar{
-
-                flex-direction:column;
-                align-items:flex-start;
-                gap:15px;
-
-            }
-
-            .menu{
-
-                width:100%;
-                flex-wrap:wrap;
-
-            }
-
-            .menu-item{
-
-                flex:1;
-
-                justify-content:center;
-
-            }
-
-            .page{
-
-                padding:18px;
-
-            }
-
-            .card{
-
-                padding:20px;
-
-            }
-
-            .welcome{
-
-                padding:22px;
-
-            }
-
-            .welcome h2{
-
-                font-size:22px;
-
-            }
-            .welcome p{
-
-                font-size:14px;
-
-            }
-
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
         }
 
+        /* الخريطة */
+        #map-container {
+            height: 80%;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-top: 10px;
+        }
+
+        .map-controls {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* الأزرار */
+        .btn {
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-location {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        /* التنبيهات */
+        .notification-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-right: 4px solid var(--danger-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
     </style>
-
 </head>
 
 <body>
 
-    <!-- Sidebar -->
-
+    <!-- الشريط الجانبي -->
     <div class="sidebar">
 
-        <div class="logo">
-
+        <h2>
             <i class="fas fa-recycle"></i>
+            Smart Waste
+        </h2>
 
-            <h2>Smart Waste</h2>
-
+        <div class="nav-item active" onclick="showPage('home', this)">
+            <i class="fas fa-home"></i>
+            الرئيسية
         </div>
 
-        <div class="menu">
+        <div class="nav-item" onclick="showPage('map-page', this)">
+            <i class="fas fa-map-marked-alt"></i>
+            الخريطة الذكية
+        </div>
 
-            <div class="menu-item active"
-                onclick="showPage('dashboard',this)">
+        <div class="nav-item" onclick="showPage('alerts', this)">
+            <i class="fas fa-bell"></i>
+            التنبيهات
 
-                <i class="fas fa-chart-line"></i>
-
-                لوحة التحكم
-
-            </div>
-
-            <div class="menu-item"
-                onclick="showPage('mapPage',this)">
-
-                <i class="fas fa-map-location-dot"></i>
-
-                الخريطة
-
-            </div>
-
-            <div class="menu-item"
-                onclick="showPage('alertsPage',this)">
-
-                <i class="fas fa-bell"></i>
-
-                التنبيهات
-
-            </div>
-
+            <span id="alert-count"
+                style="background:var(--danger-color);
+                font-size:10px;
+                padding:2px 6px;
+                border-radius:10px;
+                margin-right:auto;">
+                0
+            </span>
         </div>
 
     </div>
 
-    <!-- Main -->
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
 
-    <div class="main">
+        <header>
 
-        <!-- Topbar -->
+            <h3>لوحة التحكم</h3>
 
-        <div class="topbar">
-
-            <h1>نظام إدارة النفايات الذكي</h1>
-
-            <button onclick="simulateSensors()">
-
-                <i class="fas fa-rotate"></i>
-
+            <button class="btn btn-primary" onclick="simulateSensors()">
+                <i class="fas fa-sync"></i>
                 تحديث الحساسات
-
             </button>
 
-        </div>
+        </header>
 
-        <!-- Dashboard -->
+        <!-- الصفحة الرئيسية -->
+        <div id="home" class="page-section active">
 
-        <div id="dashboard" class="page active">
+            <div class="stats-grid">
 
-            <div class="cards">
+                <div class="stat-card">
+                    <h4>إجمالي الحاويات</h4>
 
-                <div class="card">
-
-                    <h3>إجمالي الحاويات</h3>
-
-                    <div class="value green">
+                    <p id="total-bins"
+                        style="font-size:24px; font-weight:bold;">
                         10
-                    </div>
-
+                    </p>
                 </div>
 
-                <div class="card">
+                <div class="stat-card"
+                    style="border-right:5px solid var(--danger-color);">
 
-                    <h3>الحاويات الممتلئة</h3>
+                    <h4>الحاويات الممتلئة</h4>
 
-                    <div class="value red"
-                        id="fullBins">
-
+                    <p id="full-bins-count"
+                        style="font-size:24px;
+                        font-weight:bold;
+                        color:var(--danger-color);">
                         0
-
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>حاويات نصف ممتلئة</h3>
-
-                    <div class="value yellow"
-                        id="mediumBins">
-
-                        0
-
-                    </div>
+                    </p>
 
                 </div>
 
-                <div class="card">
+                <div class="stat-card">
 
-                    <h3>حالة النظام</h3>
+                    <h4>حالة الحساسات</h4>
 
-                    <div class="value green">
-
+                    <p style="color:var(--primary-color)">
                         نشط
-
-                    </div>
+                        <i class="fas fa-check-circle"></i>
+                    </p>
 
                 </div>
 
             </div>
 
-            <div class="welcome">
+            <div style="background:white;
+                padding:20px;
+                border-radius:12px;">
 
-                <h2>
-
-                    Smart Waste Pro
-
-                </h2>
+                <h4>مرحباً بك في نظام Smart Waste</h4>
 
                 <p>
-
-                    منصة احترافية لإدارة النفايات
-                    الذكية باستخدام الخرائط
-                    التفاعلية والحساسات الذكية
-                    لمراقبة مستوى الامتلاء
-                    بشكل لحظي ومتوافق مع
-                    جميع الأجهزة والشاشات.
-
+                    نظام ذكي لإدارة النفايات باستخدام الخرائط
+                    والحساسات لمراقبة مستوى امتلاء الحاويات.
                 </p>
 
             </div>
 
         </div>
 
-        <!-- Map -->
-
-        <div id="mapPage" class="page">
+        <!-- صفحة الخريطة -->
+        <div id="map-page" class="page-section">
 
             <div class="map-controls">
 
-                <button onclick="locateUser()">
+                <button class="btn btn-location" onclick="locateUser()">
 
-                    <i class="fas fa-location-crosshairs"></i>
+                    <i class="fas fa-location-arrow"></i>
 
-                    تحديد موقعي
+                    حدد موقعي الحالي
 
                 </button>
 
-                <span id="locationStatus">
+                <span id="loc-status"
+                    style="font-size:0.9rem;
+                    align-self:center;
+                    color:#667;">
 
-                    جاهز لتحديد الموقع
+                    جاري البحث عن موقعك...
 
                 </span>
 
             </div>
 
-            <div id="map"></div>
+            <div id="map-container"></div>
 
         </div>
 
-        <!-- Alerts -->
+        <!-- صفحة التنبيهات -->
+        <div id="alerts" class="page-section">
 
-        <div id="alertsPage" class="page">
+            <h3>تنبيهات الامتلاء</h3>
 
-            <div class="alerts-container"
-                id="alertsContainer">
-
-            </div>
+            <div id="notifications-list"></div>
 
         </div>
 
     </div>
 
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
     <script>
 
         let map;
         let userMarker;
-        let markers=[];
+        let markers = [];
 
-        // الحاويات
+        // 10 حاويات افتراضية
+        let bins = [
 
-        let bins=[
+            {
+                id: "A1",
+                lat: 24.7136,
+                lng: 46.6753,
+                level: 30,
+                address: "نقطة تجميع 1"
+            },
 
-            {id:"A1",lat:24.7136,lng:46.6753,level:20},
-            {id:"B2",lat:24.7180,lng:46.6800,level:55},
-            {id:"C3",lat:24.7210,lng:46.6700,level:90},
-            {id:"D4",lat:24.7250,lng:46.6900,level:30},
-            {id:"E5",lat:24.7100,lng:46.6600,level:78},
-            {id:"F6",lat:24.7000,lng:46.6500,level:95},
-            {id:"G7",lat:24.7300,lng:46.7000,level:48},
-            {id:"H8",lat:24.7350,lng:46.7050,level:67},
-            {id:"I9",lat:24.7400,lng:46.7100,level:15},
-            {id:"J10",lat:24.7450,lng:46.7150,level:85}
+            {
+                id: "B2",
+                lat: 24.7236,
+                lng: 46.6853,
+                level: 60,
+                address: "نقطة تجميع 2"
+            },
+
+            {
+                id: "C3",
+                lat: 24.7036,
+                lng: 46.6653,
+                level: 90,
+                address: "نقطة تجميع 3"
+            },
+
+            {
+                id: "D4",
+                lat: 24.7336,
+                lng: 46.6953,
+                level: 20,
+                address: "نقطة تجميع 4"
+            },
+
+            {
+                id: "E5",
+                lat: 24.7180,
+                lng: 46.6700,
+                level: 75,
+                address: "نقطة تجميع 5"
+            },
+
+            {
+                id: "F6",
+                lat: 24.7090,
+                lng: 46.6800,
+                level: 45,
+                address: "نقطة تجميع 6"
+            },
+
+            {
+                id: "G7",
+                lat: 24.7280,
+                lng: 46.6900,
+                level: 85,
+                address: "نقطة تجميع 7"
+            },
+
+            {
+                id: "H8",
+                lat: 24.7000,
+                lng: 46.6600,
+                level: 55,
+                address: "نقطة تجميع 8"
+            },
+
+            {
+                id: "I9",
+                lat: 24.7400,
+                lng: 46.7000,
+                level: 15,
+                address: "نقطة تجميع 9"
+            },
+
+            {
+                id: "J10",
+                lat: 24.7150,
+                lng: 46.6950,
+                level: 95,
+                address: "نقطة تجميع 10"
+            }
 
         ];
-        // التنقل
 
-        function showPage(id,element){
+        // التنقل بين الصفحات
+        function showPage(pageId, element) {
 
-            document.querySelectorAll('.page')
-            .forEach(page=>{
-                page.classList.remove('active');
-            });
+            document.querySelectorAll('.page-section')
+                .forEach(page => page.classList.remove('active'));
 
-            document.querySelectorAll('.menu-item')
-            .forEach(item=>{
-                item.classList.remove('active');
-            });
+            document.querySelectorAll('.nav-item')
+                .forEach(item => item.classList.remove('active'));
 
-            document.getElementById(id)
-            .classList.add('active');
+            document.getElementById(pageId)
+                .classList.add('active');
 
             element.classList.add('active');
 
-            if(id==="mapPage"){
+            if (pageId === 'map-page') {
 
-                setTimeout(()=>{
+                setTimeout(() => {
+
                     map.invalidateSize();
-                },300);
 
+                    if (!userMarker) {
+                        locateUser();
+                    }
+
+                }, 200);
             }
-
         }
 
-        // الخريطة
+        // إنشاء الخريطة
+        function initMap() {
 
-        function initMap(){
-
-            map=L.map('map')
-            .setView([24.7136,46.6753],12);
+            map = L.map('map-container')
+                .setView([24.7136, 46.6753], 13);
 
             L.tileLayer(
                 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
             ).addTo(map);
 
-            updateMap();
-
+            updateMapMarkers();
         }
 
-        // تحديث الخريطة
+        // تحديد موقع المستخدم
+        function locateUser() {
 
-        function updateMap(){
+            document.getElementById('loc-status').innerText =
+                "جاري تحديد الموقع...";
 
-            markers.forEach(marker=>{
+            map.locate({
+                setView: true,
+                maxZoom: 16
+            });
+
+            map.on('locationfound', function (e) {
+
+                document.getElementById('loc-status').innerText =
+                    "تم تحديد موقعك بنجاح";
+
+                if (userMarker) {
+                    map.removeLayer(userMarker);
+                }
+
+                userMarker = L.marker(e.latlng, {
+
+                    icon: L.divIcon({
+
+                        className: 'user-location-icon',
+
+                        html: `
+                        <div style="
+                            background:#3b82f6;
+                            width:15px;
+                            height:15px;
+                            border-radius:50%;
+                            border:2px solid white;
+                            box-shadow:0 0 10px rgba(0,0,0,0.3);
+                        "></div>
+                        `
+                    })
+
+                }).addTo(map)
+                    .bindPopup("أنت هنا")
+                    .openPopup();
+                // تقريب الحاويات من المستخدم
+                bins.forEach(bin => {
+
+                    bin.lat =
+                        e.latlng.lat +
+                        (Math.random() - 0.5) * 0.01;
+
+                    bin.lng =
+                        e.latlng.lng +
+                        (Math.random() - 0.5) * 0.01;
+
+                });
+
+                updateMapMarkers();
+
+            });
+
+            map.on('locationerror', function () {
+
+                alert(
+                    "تعذر الوصول للموقع. تأكد من تفعيل GPS."
+                );
+
+                document.getElementById('loc-status').innerText =
+                    "فشل تحديد الموقع";
+
+            });
+        }
+
+        // تحديث الحاويات على الخريطة
+        function updateMapMarkers() {
+
+            markers.forEach(marker => {
                 map.removeLayer(marker);
             });
 
-            markers=[];
+            markers = [];
 
-            bins.forEach(bin=>{
+            bins.forEach(bin => {
 
                 let color;
 
-                if(bin.level>80){
+                // ممتلئة
+                if (bin.level > 80) {
 
-                    color="#ef4444";
-
-                }
-
-                else if(bin.level>=50){
-
-                    color="#facc15";
+                    color = '#ef4444';
 
                 }
 
-                else{
+                // نصف ممتلئة
+                else if (bin.level >= 50) {
 
-                    color="#10b981";
+                    color = '#facc15';
 
                 }
 
-                const marker=L.circleMarker(
+                // منخفضة
+                else {
 
-                    [bin.lat,bin.lng],
+                    color = '#10b981';
+
+                }
+
+                const marker = L.circleMarker(
+
+                    [bin.lat, bin.lng],
 
                     {
-                        radius:11,
-                        fillColor:color,
-                        fillOpacity:0.9,
-                        color:"#fff",
-                        weight:3
+                        radius: 10,
+                        color: '#fff',
+                        weight: 2,
+                        fillOpacity: 0.9,
+                        fillColor: color
                     }
 
-                ).addTo(map);
+                ).addTo(map)
 
-                marker.bindPopup(`
-                    <b>الحاوية ${bin.id}</b><br>
-                    مستوى الامتلاء:
-                    ${bin.level}%
+                    .bindPopup(`
+                    <b>حاوية ${bin.id}</b><br>
+                    مستوى الامتلاء: ${bin.level}%
                 `);
 
                 markers.push(marker);
 
             });
-
         }
 
-        // تحديث الحساسات
+        // محاكاة تحديث الحساسات
+        function simulateSensors() {
 
-        function simulateSensors(){
+            bins = bins.map(bin => {
 
-            bins=bins.map(bin=>{
+                const newLevel =
+                    Math.floor(Math.random() * 100);
 
-                return{
-
+                return {
                     ...bin,
-
-                    level:
-                    Math.floor(
-                        Math.random()*100
-                    )
-
+                    level: newLevel
                 };
 
             });
 
-            updateMap();
-            updateDashboard();
-            updateAlerts();
-
+            updateUI();
+            updateMapMarkers();
         }
 
-        // لوحة التحكم
+        // تحديث التنبيهات
+        function updateUI() {
 
-        function updateDashboard(){
+            const fullBins =
+                bins.filter(bin => bin.level > 80);
 
-            const full=
-            bins.filter(
-                bin=>bin.level>80
-            ).length;
+            document.getElementById('full-bins-count')
+                .innerText = fullBins.length;
 
-            const medium=
-            bins.filter(
-                bin=>
-                bin.level>=50 &&
-                bin.level<=80
-            ).length;
+            document.getElementById('alert-count')
+                .innerText = fullBins.length;
 
-            document.getElementById('fullBins')
-            .innerText=full;
+            const list =
+                document.getElementById('notifications-list');
 
-            document.getElementById('mediumBins')
-            .innerText=medium;
+            list.innerHTML =
+                fullBins.length
+                    ? ''
+                    : '<p>جميع الحاويات ضمن المستوى الطبيعي.</p>';
 
-        }
+            fullBins.forEach(bin => {
 
-        // التنبيهات
+                list.innerHTML += `
 
-        function updateAlerts(){
+                <div class="notification-item">
 
-            const container=
-            document.getElementById(
-                'alertsContainer'
-            );
+                    <i class="fas fa-exclamation-triangle"
+                        style="color:var(--danger-color)">
+                    </i>
 
-            container.innerHTML="";
+                    <div>
 
-            const fullBins=
-            bins.filter(
-                bin=>bin.level>80
-            );
+                        <strong>
+                            تنبيه: الحاوية ${bin.id} ممتلئة!
+                        </strong>
 
-            if(fullBins.length===0){
+                        <br>
 
-                container.innerHTML=`
-                    <div class="alert">
-
-                        <i class="fas fa-circle-check"></i>
-
-                        <div>
-
-                            لا توجد تنبيهات حالياً
-
-                        </div>
-
-                    </div>
-                `;
-
-                return;
-
-            }
-
-            fullBins.forEach(bin=>{
-
-                container.innerHTML+=`
-
-                    <div class="alert">
-
-                        <i class="fas fa-triangle-exclamation"></i>
-
-                        <div>
-
-                            <strong>
-
-                                الحاوية ${bin.id}
-                                ممتلئة
-
-                            </strong>
-
-                            <br>
-
-                            مستوى الامتلاء:
-                            ${bin.level}%
-
-                        </div>
+                        <small>
+                            المستوى الحالي: ${bin.level}%
+                        </small>
 
                     </div>
 
+                </div>
+
                 `;
-
             });
-
-        }
-
-        // تحديد الموقع
-
-        function locateUser(){
-
-            document.getElementById(
-                'locationStatus'
-            ).innerText=
-            "جاري تحديد الموقع...";
-
-            map.locate({
-                setView:true,
-                maxZoom:15
-            });
-
-            map.on(
-                'locationfound',
-                function(e){
-
-                    document.getElementById(
-                        'locationStatus'
-                    ).innerText=
-                    "تم تحديد الموقع";
-
-                    if(userMarker){
-
-                        map.removeLayer(
-                            userMarker
-                        );
-
-                    }
-
-                    userMarker=
-                    L.marker(e.latlng)
-                    .addTo(map)
-                    .bindPopup("أنت هنا")
-                    .openPopup();
-
-                }
-            );
-
-            map.on(
-                'locationerror',
-                function(){
-
-                    document.getElementById(
-                        'locationStatus'
-                    ).innerText=
-                    "تعذر تحديد الموقع";
-
-                    alert(
-                        "فشل الوصول للموقع"
-                    );
-
-                }
-            );
-
         }
 
         // تشغيل النظام
-
-        window.onload=()=>{
+        window.onload = () => {
 
             initMap();
-            updateDashboard();
-            updateAlerts();
+            updateUI();
 
         };
 
@@ -1039,3 +675,5 @@
 </body>
 
 </html>
+                
+                
